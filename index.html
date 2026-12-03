@@ -57,6 +57,7 @@
     <div class="seg" role="group" aria-label="View" id="modes">
       <button type="button" data-mode="month" aria-pressed="true">Month</button>
       <button type="button" data-mode="week" aria-pressed="false">Week</button>
+      <button type="button" data-mode="day" aria-pressed="false">Day</button>
       <button type="button" data-mode="agenda" aria-pressed="false">Upcoming</button>
       <button type="button" data-mode="isles" aria-pressed="false">All reels</button>
     </div>
@@ -65,15 +66,22 @@
   <form class="dock ev" id="dock" autocomplete="off">
     <div class="seg dockseg" role="group" aria-label="What are you adding?" id="dockKind">
       <button type="button" data-kind="ev" aria-pressed="true">Event</button>
+      <button type="button" data-kind="rem" aria-pressed="false">Reminder</button>
       <button type="button" data-kind="reel" aria-pressed="false">Reel</button>
     </div>
     <label class="f wide"><span id="nTitleLbl">New event</span>
       <input id="nTitle" placeholder="e.g. Economics lecture" required maxlength="140">
     </label>
     <div class="fs" data-for="ev">
-      <label class="f">Date (empty = pond)<input id="nDate" type="date"></label>
+      <label class="f">Date<input id="nDate" type="date"></label>
       <label class="f">Time (empty = all day)<input id="nTime" type="time"></label>
       <label class="f">Type<select id="nECat"></select></label>
+    </div>
+    <div class="fs" data-for="rem" hidden>
+      <label class="f">Due (empty = pond)<input id="nRDate" type="date"></label>
+      <label class="f">Time (optional)<input id="nRTime" type="time"></label>
+      <label class="f">How urgent<select id="nUrg"><option value="0">Not urgent</option><option value="1">! A bit</option><option value="2">!! Urgent</option><option value="3">!!! Very urgent</option></select></label>
+      <label class="f">Category<select id="nMCat"></select></label>
     </div>
     <div class="fs" data-for="reel" hidden>
       <label class="f">Recorded on<input id="nRec" type="date"></label>
