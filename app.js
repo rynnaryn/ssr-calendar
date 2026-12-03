@@ -147,7 +147,7 @@ function addRem(m){m=cleanRem(m);reminders.push(m);push(m.id);return m}
 function addReel(o){const r=clean({id:newId(),recorded:todayISO(),category:(prefs.rcats[0]||{}).k||"",status:"To do",uploadDate:"",uploadTime:"20:00",created:new Date().toISOString(),...o});reels.push(r);push(r.id);return r}
 addEventListener("pagehide",()=>Object.keys(timers).forEach(id=>{clearTimeout(timers[id]);push(id)}));
 function toggleDone(id,x,y){const f=locate(id);if(!f||f.col!=="reminders")return;const d=!f.r.done;
-  save(id,{done:d,doneAt:d?new Date().toISOString():""});if(d){bloom(id);ripple(x,y)}render()}
+  save(id,{done:d,doneAt:d?new Date().toISOString():""});if(d){bloom(id);flyAway(x,y,mcat(f.r).c)}render()}
 // Tick boxes work everywhere (pond, calendar, cards, Upcoming) and never start a drag.
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("[data-check]");if(!c)return;e.preventDefault();e.stopPropagation();
   const b=c.getBoundingClientRect();toggleDone(c.dataset.check,b.left+b.width/2,b.top+b.height/2)},true);
@@ -191,7 +191,7 @@ function itemsByDay(a,b){const m={};const add=(k,it)=>(m[k]=m[k]||[]).push(it);
   const rank=it=>it.type==="rem"&&!it.time?(it.r.done?"0":"!"+(9-it.r.urgency)):"";
   for(const k in m)m[k].sort((x,y)=>x.time.localeCompare(y.time)||rank(x).localeCompare(rank(y)));return m}
 const colorOf=it=>it.type==="ev"?ecat(it.r).c:it.type==="rem"?mcat(it.r).c:catOf(it.r.category).c;
-const ck=(m,big)=>`<button type="button" class="ck${big?" big":""}" data-check="${esc(m.id)}" aria-pressed="${m.done}" aria-label="${m.done?"Mark not done":"Mark done"}: ${esc(m.title)}"></button>`;
+const ck=(m,big)=>`<button type="button" class="ck${big?" big":""}" data-check="${esc(m.id)}" aria-pressed="${m.done}" aria-label="${m.done?"Mark not done":"Mark done"}: ${esc(m.title)}"><svg class="df" aria-hidden="true"><use href="#dfly"/></svg></button>`;
 
 /* ---- reel card ---- */
 function card(r){
@@ -283,7 +283,7 @@ sheet.addEventListener("submit",e=>{if(e.target.id!=="qadd")return;e.preventDefa
   quickDay="";bloom(ev.id);openId=ev.id;openOcc=ev.date;document.activeElement&&document.activeElement.blur();render()});
 
 /* ---- the two ponds ---- */
-const POND={rem:{title:"Reminders",hint:"Things to sort out. Tick them off when done, or drag one onto the calendar once you know when. End one with !, !! or !!! to mark how urgent.",ph:"Add a reminder…",empty:"Nothing to sort out. Nice."},
+const POND={rem:{title:"Reminders",hint:"Things to sort out. Tap a dragonfly when it's done and it flies off, or drag one onto the calendar once you know when. End one with !, !! or !!! to mark how urgent.",ph:"Add a reminder…",empty:"No dragonflies buzzing. Nothing to sort out."},
   reel:{title:"Reels to post",hint:"Everything you've filmed that isn't scheduled yet, oldest first. Drag one onto the day you'll post it.",ph:"Add a reel you've filmed…",empty:"Every reel has a day. Nice."}};
 const pondShut=k=>{const v=store.get("pondShut-"+k);return v===null?(k==="reel"&&innerWidth<900):v==="1"};
 function pondBox(k){const P=POND[k];const items=k==="rem"?reminders.filter(m=>!m.date).sort(byUrg):reels.filter(r=>!r.uploadDate&&r.status!=="Posted").sort(byRec);
@@ -461,6 +461,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(pending)render()},0)
   out+=lotus(-40,800,230,"lt big")+lotus(120,870,170,"lt big")+lotus(-20,905,120,"lt big");
   out+=lotus(1380,820,210,"lt big")+lotus(1500,900,140,"lt big")+lotus(1470,690,120,"lt big");
   for(let i=0;i<10;i++){out+=`<ellipse class="pt" cx="${(rnd()*1600).toFixed(0)}" cy="${(rnd()*900).toFixed(0)}" rx="5" ry="9" fill="${LOT[i%LOT.length]}" style="--d:${18+rnd()*16}s;animation-delay:${-rnd()*30}s"/>`}
+  out+=`<g class="dfb" style="--d:26s"><use href="#dfly" x="380" y="160" width="46" height="46" style="color:#4fb3d9"/></g><g class="dfb b" style="--d:34s;animation-delay:-12s"><use href="#dfly" x="1180" y="420" width="38" height="38" style="color:#8f5fe8"/></g>`;
   host.innerHTML=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">${out}</svg>`}
 
 /* ---- little joys ---- */
@@ -469,6 +470,14 @@ function petals(x,y){if(calm()||!document.body.animate)return;const cols=["#c9b7
   for(let i=0;i<22;i++){const p=document.createElement("span");p.className="petal";p.style.background=cols[i%cols.length];document.body.appendChild(p);
     const a=Math.random()*Math.PI*2,v=60+Math.random()*110,dx=Math.cos(a)*v,up=-(70+Math.random()*120),r0=Math.random()*360;
     p.animate([{transform:`translate(${x}px,${y}px) rotate(${r0}deg) scale(.6)`,opacity:1},{transform:`translate(${x+dx*.7}px,${y+up}px) rotate(${r0+200}deg) scale(1)`,opacity:1,offset:.45},{transform:`translate(${x+dx}px,${y+up+160}px) rotate(${r0+420}deg) scale(.9)`,opacity:0}],{duration:1300+Math.random()*500,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>p.remove()}}
+// A ticked-off reminder's dragonfly flies away.
+function flyAway(x,y,c){if(calm()||!document.body.animate){ripple(x,y);return}
+  const f=document.createElement("span");f.className="flyaway";f.style.color=c;f.innerHTML='<svg aria-hidden="true"><use href="#dfly"/></svg>';document.body.appendChild(f);
+  const dx=(Math.random()<.5?-1:1)*(120+Math.random()*120),up=-(220+Math.random()*120),r=dx>0?35:-35;
+  f.animate([{transform:`translate(${x-17}px,${y-17}px) rotate(0) scale(1)`,opacity:1},
+    {transform:`translate(${x-17+dx*.25}px,${y-17-50}px) rotate(${-r/2}deg) scale(1.15)`,opacity:1,offset:.3},
+    {transform:`translate(${x-17+dx*.6}px,${y-17+up*.6}px) rotate(${r}deg) scale(1)`,opacity:1,offset:.7},
+    {transform:`translate(${x-17+dx}px,${y-17+up}px) rotate(${r*1.4}deg) scale(.7)`,opacity:0}],{duration:1500,easing:"cubic-bezier(.3,.2,.4,1)"}).onfinish=()=>f.remove()}
 function bloom(id){bloomId=id;setTimeout(()=>{if(bloomId===id)bloomId=null},800)}
 
 /* ---- drag and drop (mouse and touch) ---- */

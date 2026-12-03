@@ -208,22 +208,24 @@ h1 .rename:hover{color:var(--foam)}
 /* ---- reminders and urgency ---- */
 [hidden]{display:none!important}
 .dock.rem{--n:4}
-.ck{flex:none;position:relative;width:18px;height:18px;border-radius:50%;border:2px solid var(--c);background:var(--field);cursor:pointer;padding:0;display:inline-grid;place-items:center;color:#fff;font:700 11px/1 "DM Sans",sans-serif}
+.ck{flex:none;position:relative;width:20px;height:20px;border-radius:50%;border:2px solid var(--c);background:var(--field);cursor:pointer;padding:0;display:inline-grid;place-items:center;color:#fff;font:700 11px/1 "DM Sans",sans-serif}
 .ck::before{content:"";position:absolute;inset:-9px}
 .ck[aria-pressed=true]{background:var(--c)}
+.ck:not([aria-pressed=true]){background:color-mix(in srgb,var(--c) 9%,var(--field))}
 .ck[aria-pressed=true]::after{content:"✓"}
-.ck.big{width:26px;height:26px;border-width:2.5px;font-size:15px}
+.ck.big{width:36px;height:36px;border-width:2.5px;font-size:19px}
 .ck:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
 .urg{font:800 14px/1 "DM Sans",sans-serif;margin-left:6px;letter-spacing:-.5px;white-space:nowrap}
 .urg.u1{color:#e3a51b}.urg.u2{color:#e0823d}.urg.u3{color:#d9534f}
 .pill.remp{background:color-mix(in srgb,var(--c) 7%,var(--card));padding:12px 14px;gap:14px}
-.pill.remp .ck.big{margin:0 6px}
-.remp.done,.remm.done,.blk.rem.done,.arow.rem.done{opacity:.55}
+.pill.remp .ck.big{margin:0 2px}
+.remm.done,.blk.rem.done,.arow.rem.done{opacity:.55}
+.remp.done>*{opacity:.5}
 .remp.done .t,.remm.done .t,.blk.rem.done .t,.arow.rem.done b{text-decoration:line-through}
 .mini.remm{background:var(--field);outline:1.5px dashed color-mix(in srgb,var(--c) 65%,transparent);outline-offset:-1.5px}
-.mini.remm .ck{width:16px;height:16px;font-size:10px}
+.mini.remm .ck{width:18px;height:18px;font-size:10px}
 .mini.remm .urg{font-size:12.5px;margin-left:0}
-.mini.remm time{padding-left:21px}
+.mini.remm time{padding-left:23px}
 .mini.remm.late{outline:2px solid #d9534f}
 .remcard .donelbl{font-weight:700;font-size:14px;color:var(--muted);margin-right:auto;white-space:nowrap}
 .sheet .top{padding-right:46px}
@@ -238,7 +240,7 @@ h1 .rename:hover{color:var(--foam)}
 .calrow .late{font-weight:700;color:#d9534f}
 .aday.late h3,.aday.urgent h3{display:inline-block;background:#d9534f;color:#fff;border-radius:999px;padding:2px 14px;font-size:15px}
 .aday.urgent h3{background:#e0823d}
-.arow .ck.big{margin:0 6px}
+.arow .ck.big{margin:0 1px}
 .cleardone{color:color-mix(in srgb,var(--foam) 80%,transparent);margin-top:12px}
 .board.nopond{grid-template-columns:minmax(0,1fr)}
 .dnum{border:0;background:none;font:inherit;color:inherit;padding:1px 7px;border-radius:999px;cursor:pointer;min-width:26px;min-height:24px}
@@ -275,14 +277,14 @@ h1 .rename:hover{color:var(--foam)}
 .blk.short .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .blk.short time{flex:none}.blk.short .loc{display:none}
 .blk.rem{background:var(--field);outline:1.5px dashed color-mix(in srgb,var(--c) 65%,transparent);outline-offset:-1.5px;padding-left:25px}
-.blk.rem .ck{position:absolute;left:5px;top:3px;width:15px;height:15px;font-size:9px}
-.blk.short.rem .ck{top:50%;margin-top:-7.5px}
+.blk.rem .ck{position:absolute;left:4px;top:2px;width:17px;height:17px;font-size:9px}
+.blk.short.rem .ck{top:50%;margin-top:-8.5px}
 .blk.reel svg{float:left;width:20px;height:17px;margin-right:4px;color:var(--c)}
 .blk.short.reel svg{float:none;flex:none;margin:0}
 .blk.posted{opacity:.55}.blk.posted .t{text-decoration:line-through}
 .tg.one .blk{font-size:14px;padding:5px 10px}.tg.one .blk time,.tg.one .blk .loc{font-size:12.5px}
-.tg.one .blk.rem{padding-left:30px}.tg.one .blk.rem .ck{width:18px;height:18px;left:7px;top:5px}
-.tg.one .blk.short{padding:1px 10px}.tg.one .blk.short.rem{padding-left:30px}.tg.one .blk.short.rem .ck{top:50%;margin-top:-9px}
+.tg.one .blk.rem{padding-left:32px}.tg.one .blk.rem .ck{width:21px;height:21px;left:6px;top:4px}
+.tg.one .blk.short{padding:1px 10px}.tg.one .blk.short.rem{padding-left:32px}.tg.one .blk.short.rem .ck{top:50%;margin-top:-10.5px}
 .now{position:absolute;left:0;right:0;height:2px;background:#d9534f;z-index:3;pointer-events:none}
 .now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#d9534f}
 .slot{position:absolute;left:2px;right:2px;z-index:4;pointer-events:none;border:2px dashed var(--btn);background:color-mix(in srgb,var(--hl) 35%,transparent);border-radius:8px;font:700 11px/1 "DM Sans",sans-serif;color:var(--ink);padding:3px 5px}
@@ -292,3 +294,15 @@ h1 .rename:hover{color:var(--foam)}
   .tg:not(.one) .blk{font-size:10.5px;padding:2px 3px;border-left-width:3px;border-radius:5px}.tg:not(.one) .blk time,.tg:not(.one) .blk .loc,.tg:not(.one) .blk .ck,.tg:not(.one) .blk svg,.tg:not(.one) .alld .ck{display:none}
   .tg:not(.one) .blk,.tg:not(.one) .blk.short{display:block;padding:1px 3px}.tg:not(.one) .blk .t{white-space:normal;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;line-height:1.15}.tg:not(.one) .blk .urg{font-size:10px;margin-left:2px}
   .dnum{padding:0 4px;min-width:20px}}
+/* ---- dragonflies (reminders) ---- */
+.ck .df{width:100%;height:100%;margin:-1px;color:var(--c);pointer-events:none;transform-origin:50% 40%}
+.ck[aria-pressed=true] .df{display:none}
+.ck:not([aria-pressed=true]):hover .df{animation:flutter .12s ease-in-out infinite alternate}
+@keyframes flutter{to{transform:scaleX(.86)}}
+.flyaway{position:fixed;left:0;top:0;width:34px;height:34px;z-index:60;pointer-events:none}
+.flyaway svg{width:100%;height:100%;animation:flutter .07s linear infinite alternate}
+.pondbg .dfb{animation:hover var(--d) ease-in-out infinite;opacity:.85;transform-box:fill-box;transform-origin:center}
+.pondbg .dfb.b{animation-name:hover2}
+@keyframes hover{0%,100%{transform:translate(0,0) rotate(10deg)}20%{transform:translate(140px,-40px) rotate(60deg)}45%{transform:translate(260px,60px) rotate(120deg)}70%{transform:translate(90px,120px) rotate(200deg)}}
+@keyframes hover2{0%,100%{transform:translate(0,0) rotate(-20deg)}30%{transform:translate(-180px,50px) rotate(-90deg)}60%{transform:translate(-60px,-90px) rotate(-10deg)}80%{transform:translate(-220px,-30px) rotate(-70deg)}}
+@media(prefers-reduced-motion:reduce){.pondbg .dfb,.ck .df,.flyaway svg{animation:none!important}}
