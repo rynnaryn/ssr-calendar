@@ -1,0 +1,16 @@
+{
+  "name": "Reel Lilies",
+  "short_name": "Reel Lilies",
+  "description": "Plan your reels: drag each one from the pond onto the day you want to post it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#c9b7e6",
+  "theme_color": "#c9b7e6",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d8f5"/><stop offset="1" stop-color="#b8a0e0"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="padg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3dc5e"/><stop offset="1" stop-color="#5c9b3a"/></linearGradient>
+    <g id="petal"><path d="M24 31C17.5 25 18.5 13 24 4C29.5 13 30.5 25 24 31Z" fill="#f2789a" stroke="#3a1830" stroke-opacity=".3" stroke-width=".7"/><path d="M24 31C17.5 25 18.5 13 24 4C29.5 13 30.5 25 24 31Z" fill="url(#shine)"/><path d="M24 29L24 9" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="translate(256 262) scale(8.4) translate(-24 -22)">
+    <path d="M24 33L35 37.8A22 5.5 0 1 1 42 36.2Z" fill="url(#padg)" stroke="#4d8a31" stroke-width=".6"/>
+    <ellipse cx="24" cy="32.6" rx="10" ry="2.2" fill="#3d7a2a" opacity=".35"/>
+    <use href="#petal"/><use href="#petal" transform="rotate(-58 24 31)"/><use href="#petal" transform="rotate(58 24 31)"/>
+    <path d="M17.8 18.4Q18.4 25.6 24 26.6Q29.6 25.6 30.2 18.4Z" fill="#f39c2f"/><ellipse cx="24" cy="18.5" rx="6.2" ry="2.4" fill="#f7d94c"/>
+    <path d="M24 32.5C18.5 30 18.5 25 24 19.5C29.5 25 29.5 30 24 32.5Z" fill="#f2789a" stroke="#3a1830" stroke-opacity=".3" stroke-width=".7"/><path d="M24 32.5C18.5 30 18.5 25 24 19.5C29.5 25 29.5 30 24 32.5Z" fill="url(#shine)"/>
+  </g>
+</svg>

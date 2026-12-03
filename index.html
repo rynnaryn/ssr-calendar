@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reel Lilies</title>
+<meta name="description" content="Plan your reels: drag each one from the pond onto the day you want to post it.">
+<meta name="theme-color" content="#c9b7e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b2142" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reel Lilies">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="shine" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="padg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3dc5e"/><stop offset="1" stop-color="#5c9b3a"/></linearGradient>
+    <g id="pad">
+      <path d="M24 33L35 37.8A22 5.5 0 1 1 42 36.2Z" fill="url(#padg)" stroke="#4d8a31" stroke-width=".6"/>
+      <ellipse cx="24" cy="32.6" rx="10" ry="2.2" fill="#3d7a2a" opacity=".35"/>
+    </g>
+    <g id="petal"><path d="M24 31C17.5 25 18.5 13 24 4C29.5 13 30.5 25 24 31Z" fill="currentColor" stroke="#3a1830" stroke-opacity=".3" stroke-width=".7"/><path d="M24 31C17.5 25 18.5 13 24 4C29.5 13 30.5 25 24 31Z" fill="url(#shine)"/><path d="M24 29L24 9" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g>
+    <g id="front"><path d="M24 32.5C18.5 30 18.5 25 24 19.5C29.5 25 29.5 30 24 32.5Z" fill="currentColor" stroke="#3a1830" stroke-opacity=".3" stroke-width=".7"/><path d="M24 32.5C18.5 30 18.5 25 24 19.5C29.5 25 29.5 30 24 32.5Z" fill="url(#shine)"/><path d="M24 30.5L24 23" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g>
+    <g id="heart"><path d="M17.8 18.4Q18.4 25.6 24 26.6Q29.6 25.6 30.2 18.4Z" fill="#f39c2f"/><ellipse cx="24" cy="18.5" rx="6.2" ry="2.4" fill="#f7d94c"/></g>
+    <g id="flower"><use href="#petal"/><use href="#petal" transform="rotate(-58 24 31)"/><use href="#petal" transform="rotate(58 24 31)"/><use href="#heart"/><use href="#front"/></g>
+    <g id="frog"><ellipse cx="5" cy="6" rx="6.2" ry="4.3" fill="#6cc04a" stroke="#3f8a2c" stroke-width=".8"/>
+      <circle cx="2.2" cy="2.2" r="2.3" fill="#6cc04a" stroke="#3f8a2c" stroke-width=".8"/>
+      <circle cx="7.8" cy="2.2" r="2.3" fill="#6cc04a" stroke="#3f8a2c" stroke-width=".8"/>
+      <circle cx="2.2" cy="2" r="1.2" fill="#fff"/><circle cx="7.8" cy="2" r="1.2" fill="#fff"/>
+      <circle cx="2.4" cy="2.2" r=".6" fill="#1b2a12"/><circle cx="8" cy="2.2" r=".6" fill="#1b2a12"/>
+      <path d="M2.8 7Q5 8.6 7.2 7" stroke="#2c5e1f" stroke-width=".8" fill="none" stroke-linecap="round"/></g>
+  </defs>
+  <symbol id="padsym" viewBox="1 26 46 13"><use href="#pad"/></symbol>
+  <symbol id="lily-bud" viewBox="0 0 48 40"><use href="#pad"/><g transform="translate(24 31) scale(0.82) translate(-24 -31)"><use href="#petal"/><use href="#petal" transform="rotate(-26 24 31)"/><use href="#petal" transform="rotate(26 24 31)"/><use href="#front"/></g></symbol>
+  <symbol id="lily-half" viewBox="0 0 48 40"><use href="#pad"/><g transform="translate(24 31) scale(0.92) translate(-24 -31)"><use href="#petal"/><use href="#petal" transform="rotate(-41 24 31)"/><use href="#petal" transform="rotate(41 24 31)"/><use href="#heart"/><use href="#front"/></g></symbol>
+  <symbol id="lily" viewBox="0 0 48 40"><use href="#pad"/><use href="#flower"/></symbol>
+  <symbol id="lily-frog" viewBox="0 0 48 40"><use href="#pad"/><use href="#flower"/><use href="#frog" transform="translate(33.5 26.5)"/></symbol>
+  <symbol id="frogsym" viewBox="-1.5 -1.5 13 13"><use href="#frog"/></symbol>
+</svg>
+<div class="pondbg" id="pondbg" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><svg class="logo" aria-hidden="true" style="color:var(--cap)"><use href="#lily"/></svg>Reel Lilies</h1>
+      <p class="sub">Drag each reel from the pond onto the day you want to post it.</p>
+    </div>
+    <div class="seg" role="group" aria-label="View" id="modes">
+      <button type="button" data-mode="month" aria-pressed="true">Month</button>
+      <button type="button" data-mode="week" aria-pressed="false">Week</button>
+      <button type="button" data-mode="isles" aria-pressed="false">All lilies</button>
+    </div>
+  </header>
+  <div class="counts" id="counts"></div>
+
+  <form class="dock" id="dock" autocomplete="off">
+    <label class="f wide">New reel
+      <input id="nTitle" placeholder="e.g. Talking about my morning routine" required maxlength="140">
+    </label>
+    <label class="f">Recorded on
+      <input id="nRec" type="date" required>
+    </label>
+    <label class="f">Category
+      <select id="nCat"></select>
+    </label>
+    <button class="btn" type="submit">Add lily</button>
+  </form>
+  <div class="notebar">
+    <p class="note" id="note">Loading your reels…</p>
+    <div class="tools">
+      <button type="button" class="btn small light" id="exportBtn">Back up</button>
+      <button type="button" class="btn small light" id="importBtn">Restore / import</button>
+      <button type="button" class="btn small light" id="installBtn" hidden>Install app</button>
+      <button type="button" class="btn small light" id="signOutBtn" hidden>Sign out</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </div>
+
+  <main id="main"></main>
+</div>
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Reel details"></div></div>
+<div class="scrim" id="authScrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <form class="isle auth" id="authForm" autocomplete="on">
+    <svg class="authlogo" aria-hidden="true" style="color:var(--cap)"><use href="#lily"/></svg>
+    <h2 id="authTitle">Sign in to Reel Lilies</h2>
+    <p class="hint">Use the same email and password on your phone and laptop to see the same reels.</p>
+    <label class="f">Email<input id="aEmail" type="email" autocomplete="username" required></label>
+    <label class="f">Password<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="authbtns"><button class="btn" type="submit">Sign in</button><button class="btn light" type="submit" data-create="1">Create account</button></div>
+    <button type="button" class="link" id="forgotBtn">Forgot password?</button>
+    <p class="msg" id="authMsg" role="status"></p>
+  </form>
+</div></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
