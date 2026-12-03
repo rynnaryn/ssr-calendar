@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached; pages and scripts check the network first
 // so updates show up, and fall back to the cache when offline.
-const CACHE = "reel-lilies-v3";
+const CACHE = "reel-lilies-v4";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "firebase-config.js", "vendor/firebase.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 

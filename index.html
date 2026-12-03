@@ -44,6 +44,7 @@
   <symbol id="lily-half" viewBox="0 0 48 40"><use href="#pad"/><g transform="translate(24 31) scale(0.92) translate(-24 -31)"><use href="#petal"/><use href="#petal" transform="rotate(-41 24 31)"/><use href="#petal" transform="rotate(41 24 31)"/><use href="#heart"/><use href="#front"/></g></symbol>
   <symbol id="lily" viewBox="0 0 48 40"><use href="#pad"/><use href="#flower"/></symbol>
   <symbol id="lily-frog" viewBox="0 0 48 40"><use href="#pad"/><use href="#flower"/><use href="#frog" transform="translate(33.5 26.5)"/></symbol>
+  <symbol id="padtop" viewBox="0 0 40 40"><path d="M20 21L36.9 14.8A18 18 0 1 0 36.9 27.2Z" fill="currentColor" stroke="#000" stroke-opacity=".18" stroke-width=".8"/><path d="M20 21L8 12M20 21L6 24M20 21L13 35M20 21L25 5M20 21L29 36" stroke="#fff" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/></symbol>
   <symbol id="frogsym" viewBox="-1.5 -1.5 13 13"><use href="#frog"/></symbol>
 </svg>
 <div class="pondbg" id="pondbg" aria-hidden="true"></div>
@@ -51,30 +52,38 @@
   <header>
     <div>
       <h1><svg class="logo" aria-hidden="true" style="color:var(--cap)"><use href="#lily"/></svg>Reel Lilies</h1>
-      <p class="sub">Drag each reel from the pond onto the day you want to post it.</p>
+      <p class="sub">Your calendar for plans and reels. Tap a day to add something, or drag things around.</p>
     </div>
     <div class="seg" role="group" aria-label="View" id="modes">
       <button type="button" data-mode="month" aria-pressed="true">Month</button>
       <button type="button" data-mode="week" aria-pressed="false">Week</button>
+      <button type="button" data-mode="agenda" aria-pressed="false">Upcoming</button>
       <button type="button" data-mode="isles" aria-pressed="false">All lilies</button>
     </div>
   </header>
   <div class="counts" id="counts"></div>
 
-  <form class="dock" id="dock" autocomplete="off">
-    <label class="f wide">New reel
-      <input id="nTitle" placeholder="e.g. Talking about my morning routine" required maxlength="140">
+  <form class="dock ev" id="dock" autocomplete="off">
+    <div class="seg dockseg" role="group" aria-label="What are you adding?" id="dockKind">
+      <button type="button" data-kind="ev" aria-pressed="true">Event</button>
+      <button type="button" data-kind="reel" aria-pressed="false">Reel</button>
+    </div>
+    <label class="f wide"><span id="nTitleLbl">New event</span>
+      <input id="nTitle" placeholder="e.g. Economics lecture" required maxlength="140">
     </label>
-    <label class="f">Recorded on
-      <input id="nRec" type="date" required>
-    </label>
-    <label class="f">Category
-      <select id="nCat"></select>
-    </label>
-    <button class="btn" type="submit">Add lily</button>
+    <div class="fs" data-for="ev">
+      <label class="f">Date (empty = pond)<input id="nDate" type="date"></label>
+      <label class="f">Time (empty = all day)<input id="nTime" type="time"></label>
+      <label class="f">Type<select id="nECat"></select></label>
+    </div>
+    <div class="fs" data-for="reel" hidden>
+      <label class="f">Recorded on<input id="nRec" type="date"></label>
+      <label class="f">Category<select id="nCat"></select></label>
+    </div>
+    <button class="btn" type="submit" id="nBtn">Add event</button>
   </form>
   <div class="notebar">
-    <p class="note" id="note">Loading your reels…</p>
+    <p class="note" id="note">Loading…</p>
     <div class="tools">
       <button type="button" class="btn small light" id="exportBtn">Back up</button>
       <button type="button" class="btn small light" id="importBtn">Restore / import</button>

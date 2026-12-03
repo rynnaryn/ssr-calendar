@@ -19,7 +19,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .seg{display:inline-flex;flex-wrap:wrap;border-radius:999px;background:color-mix(in srgb,var(--foam) 14%,transparent);padding:4px}
 .seg button{border:0;background:transparent;color:var(--foam);font:500 14px "DM Sans",sans-serif;padding:8px 14px;border-radius:999px;min-height:38px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--foam);color:var(--sea)}
-.dock{margin-top:20px;background:var(--card);border-radius:24px;padding:14px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end;box-shadow:0 7px 0 var(--shore)}
+.dock{--n:3;margin-top:20px;background:var(--card);border-radius:24px;padding:14px;display:grid;grid-template-columns:minmax(0,2fr) repeat(var(--n),minmax(0,1fr)) auto;gap:10px;align-items:end;box-shadow:0 7px 0 var(--shore)}
 label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
 input,select,textarea{font:16px "DM Sans",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;min-height:44px;width:100%}
 textarea{min-height:70px;resize:vertical}
@@ -148,3 +148,36 @@ details summary{cursor:pointer;font-size:14px;color:var(--muted);padding:4px 0}
 .authlogo{width:64px;height:54px}
 .authbtns{display:flex;flex-wrap:wrap;gap:8px}
 .authbtns .btn{flex:1 1 auto}
+/* ---- events ---- */
+.dock.reel{--n:2}
+.dockseg{grid-column:1/-1;justify-self:start;background:var(--line)}
+.dockseg button{color:var(--muted)}
+.dockseg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.fs{display:contents}.fs[hidden]{display:none}
+.bar .show{margin-left:auto}
+.mini.evm time{white-space:normal}
+.mini .loc{display:none}
+.week .mini .loc{display:block;color:var(--muted);font-size:12px}
+.pill.evp svg{width:44px;height:40px}
+.evcard .chk{display:flex;flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:44px;color:var(--ink);font-size:15px}
+.evcard .chk input{width:22px;height:22px;min-height:0;accent-color:var(--btn)}
+.evcard .occ{margin:-4px 0 0;font-size:14px;color:var(--muted)}
+.evcard .hint{margin:0;font-size:13px;color:var(--muted)}
+.maplink{font-size:14px;color:var(--ink);justify-self:start;margin-top:-4px}
+.days{display:flex;flex-wrap:wrap;gap:4px;background:var(--line);padding:4px;border-radius:14px}
+.days button{flex:1 1 0;border:0;border-radius:10px;min-height:36px;font:500 13px "DM Sans",sans-serif;background:transparent;color:var(--muted);cursor:pointer;padding:4px 2px}
+.days button[aria-pressed=true]{background:var(--field);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--c)}
+.qadd h3{font:700 20px Sora,sans-serif;margin:0}
+.qadd .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.qadd .hint{margin:0;font-size:13px;color:var(--muted)}
+.day{cursor:pointer}
+.agenda{display:grid;gap:18px;margin-top:18px;max-width:780px}
+.aday h3{font:700 18px Sora,sans-serif;color:var(--foam);margin:0 0 8px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-left:6px solid var(--c);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 0 var(--shore);font:inherit;cursor:pointer}
+.arow svg{width:38px;height:32px;flex:none;color:var(--c)}
+.arow .tm{font-weight:700;font-variant-numeric:tabular-nums;min-width:56px;font-size:14px}
+.arow .ab{display:grid;gap:2px;min-width:0}
+.arow .ab b{overflow-wrap:anywhere}
+.arow small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.arow.done{opacity:.6}
+@media(max-width:600px){.bar .show{margin-left:0}.arow .tm{min-width:46px}}
