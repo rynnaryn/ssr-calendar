@@ -181,3 +181,27 @@ details summary{cursor:pointer;font-size:14px;color:var(--muted);padding:4px 0}
 .arow small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .arow.done{opacity:.6}
 @media(max-width:600px){.bar .show{margin-left:0}.arow .tm{min-width:46px}}
+/* ---- two ponds, customise ---- */
+.dock{margin-top:22px}
+.ponds{display:grid;gap:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-content:start}
+.ponds .harbour{position:static;max-height:none;overflow:visible}
+.pond-ev{border-color:color-mix(in srgb,#62a43a 70%,transparent);background:color-mix(in srgb,#62a43a 9%,transparent)}
+.harbour.shut{padding-bottom:18px}
+.pondhead{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.pondhead span{font-size:18px}
+.harbour p{margin:6px 0 14px}
+.pondadd{display:flex;gap:8px;margin:0 0 18px}
+.pondadd input{min-height:42px}
+.pondadd .btn{min-width:44px;font-size:20px;padding:0 12px}
+h1 .rename{background:none;border:0;color:color-mix(in srgb,var(--foam) 55%,transparent);font-size:22px;cursor:pointer;padding:4px 6px;border-radius:10px}
+h1 .rename:hover{color:var(--foam)}
+.settings h3{font:700 22px Sora,sans-serif;margin:0}
+.settings h4{font:700 16px Sora,sans-serif;margin:8px 0 0}
+.settings .hint{margin:0;font-size:13px;color:var(--muted)}
+.tlist{display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.trow .tname{min-height:40px;padding:6px 10px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid var(--field);box-shadow:0 0 0 1.5px var(--line);background:var(--c);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+.palette{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:var(--line);border-radius:14px}
+@media(max-width:900px){.ponds{position:static;max-height:none;overflow:visible}}

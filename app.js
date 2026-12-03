@@ -8,14 +8,14 @@ const emu=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchPar
 const firebaseConfig=emu?{apiKey:"demo-key",projectId:"demo-reel-lilies",authDomain:"localhost"}:liveConfig;
 
 /* ---- kinds of things ---- */
-const CATS=[
-  {k:"cap",label:"Talking – needs captions",short:"To caption",c:"var(--cap)"},
-  {k:"edit",label:"Needs editing",short:"To edit",c:"var(--edit)"},
-  {k:"post",label:"Regular post",short:"Posts",c:"var(--post)"},
-  {k:"dance",label:"Dance / audio (informal)",short:"Dance / audio",c:"var(--dance)"},
-  {k:"other",label:"Other",short:"Other",c:"var(--other)"}
+const DEF_RCATS=[
+  {k:"cap",label:"Talking – needs captions",c:"#f2789a"},
+  {k:"edit",label:"Needs editing",c:"#f2b632"},
+  {k:"post",label:"Regular post",c:"#5aa7e6"},
+  {k:"dance",label:"Dance / audio (informal)",c:"#8f5fe8"},
+  {k:"other",label:"Other",c:"#9a91ad"}
 ];
-const ECATS=[
+const DEF_ETYPES=[
   {k:"lecture",label:"Lecture",c:"#4f8fda"},
   {k:"seminar",label:"Seminar",c:"#1fa392"},
   {k:"work",label:"Work",c:"#e0823d"},
@@ -23,12 +23,21 @@ const ECATS=[
   {k:"personal",label:"Personal",c:"#62a43a"},
   {k:"other",label:"Other",c:"#9a91ad"}
 ];
+const PALETTE=["#f2789a","#e3559a","#d9534f","#e0823d","#f2b632","#62a43a","#1fa392","#4fb3d9","#4f8fda","#5a6fd8","#8f5fe8","#b07cc6","#8a6d5a","#9a91ad"];
+const DEF_TITLE="Reel Lilies";
 const REPEATS=[["none","Doesn't repeat"],["daily","Every day"],["weekdays","Every weekday (Mon–Fri)"],["weekly","Every week"],["biweekly","Every 2 weeks"],["monthly","Every month"]];
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const STEPS=["To do","Editing","Ready","Posted"];
 const FIELDS=["title","recorded","category","status","uploadDate","uploadTime","notes","created"];
-const catOf=k=>CATS.find(c=>c.k===k)||CATS[4];
-const ecat=e=>ECATS.find(c=>c.k===e.category)||ECATS[5];
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||"");
+function cleanTypes(list,def){if(!Array.isArray(list))return def.map(x=>({...x}));const seen=new Set();
+  return list.filter(x=>x&&typeof x.k==="string"&&x.k&&!seen.has(x.k)&&seen.add(x.k)).slice(0,40).map(x=>({k:x.k.slice(0,40),label:String(x.label||"").slice(0,40)||"Untitled",c:okColor(x.c)?x.c:"#9a91ad"}))}
+function cleanPrefs(o){o=o&&typeof o==="object"?o:{};const t=String(o.title||"").trim().slice(0,40);
+  return{title:t||DEF_TITLE,etypes:cleanTypes(o.etypes,DEF_ETYPES),rcats:cleanTypes(o.rcats,DEF_RCATS)}}
+let prefs=cleanPrefs((()=>{try{return JSON.parse(localStorage.getItem("prefs")||"null")}catch(_){return null}})());
+const catOf=k=>prefs.rcats.find(c=>c.k===k)||{k:"",label:"No category",c:"#9a91ad"};
+const ecat=e=>prefs.etypes.find(c=>c.k===e.category)||{k:"",label:"No type",c:"#9a91ad"};
+const opts=(list,cur,none)=>(list.some(o=>o.k===cur)?"":`<option value="${esc(cur)}" selected>${esc(none)}</option>`)+list.map(o=>`<option value="${esc(o.k)}" ${o.k===cur?"selected":""}>${esc(o.label)}</option>`).join("");
 
 /* ---- little helpers ---- */
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -50,21 +59,21 @@ const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+M
 const store={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
 let bloomId=null;
 
-let reels=[],events=[];let mode="month";let sort="old";let filter=null;let show="all";let loaded=false;
-let cursor=new Date();let openId=null,openOcc="",quickDay="";
+let reels=[],events=[];let mode="month";let sort="old";let show="all";let loaded=false;
+let cursor=new Date();let openId=null,openOcc="",quickDay="",settingsOpen=false,colorFor="";
 const confirmDel={};let pending=false;
 const main=document.getElementById("main"),note=document.getElementById("note"),scrim=document.getElementById("scrim"),sheet=document.getElementById("sheet");
 
 function clean(o){const r={id:String(o.id||newId())};
   for(const f of FIELDS)r[f]=o[f]==null?"":String(o[f]);
-  if(!r.title.trim())r.title="Untitled reel";if(!CATS.some(c=>c.k===r.category))r.category="other";
+  if(!r.title.trim())r.title="Untitled reel";
   if(!STEPS.includes(r.status))r.status="To do";if(!/^\d\d:\d\d$/.test(r.uploadTime))r.uploadTime="20:00";
   if(r.uploadDate&&!parse(r.uploadDate))r.uploadDate="";if(!r.created)r.created=new Date().toISOString();
   return r}
 function cleanEv(o){const s=k=>o[k]==null?"":String(o[k]);const t=k=>/^\d\d:\d\d$/.test(s(k))?s(k):"";
   return{id:String(o.id||newId()),title:s("title").trim()?s("title"):"Untitled event",date:parse(s("date"))?s("date"):"",allDay:!!o.allDay,
     start:t("start")||"09:00",end:t("end"),location:s("location"),bring:s("bring"),notes:s("notes"),
-    category:ECATS.some(c=>c.k===o.category)?o.category:"other",repeat:REPEATS.some(r=>r[0]===o.repeat)?o.repeat:"none",
+    category:s("category"),repeat:REPEATS.some(r=>r[0]===o.repeat)?o.repeat:"none",
     days:Array.isArray(o.days)?[...new Set(o.days.map(Number).filter(n=>n>=0&&n<7))]:[],until:parse(s("until"))?s("until"):"",
     skip:Array.isArray(o.skip)?o.skip.filter(x=>parse(x)):[],seriesId:s("seriesId"),created:s("created")||new Date().toISOString()}}
 
@@ -104,8 +113,10 @@ addEventListener("pagehide",()=>Object.keys(timers).forEach(id=>{clearTimeout(ti
 
 /* ---- the add form ---- */
 const dock=document.getElementById("dock");let dockKind=store.get("dockKind")==="reel"?"reel":"ev";
-document.getElementById("nCat").innerHTML=CATS.map(c=>`<option value="${c.k}">${esc(c.label)}</option>`).join("");
-document.getElementById("nECat").innerHTML=ECATS.map(c=>`<option value="${c.k}">${esc(c.label)}</option>`).join("");
+function fillSelects(){for(const[id,list]of[["nCat",prefs.rcats],["nECat",prefs.etypes]]){const el=document.getElementById(id);const cur=el.value;
+  el.innerHTML=list.map(c=>`<option value="${esc(c.k)}">${esc(c.label)}</option>`).join("");if(list.some(c=>c.k===cur))el.value=cur}}
+function applyTitle(){document.querySelectorAll(".appName").forEach(el=>el.textContent=prefs.title);document.title=prefs.title}
+fillSelects();applyTitle();
 document.getElementById("nRec").value=todayISO();document.getElementById("nDate").value=todayISO();
 function setKind(k){dockKind=k;store.set("dockKind",k);dock.className="dock "+k;
   document.querySelectorAll("#dockKind button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.kind===k));
@@ -128,20 +139,13 @@ dock.addEventListener("submit",e=>{
 });
 
 /* ---- what's shown ---- */
-const visibleReels=()=>{let l=reels;if(filter==="posted")return l.filter(r=>r.status==="Posted");if(filter)return l.filter(r=>(r.category||"other")===filter);return l};
+const visibleReels=()=>reels;
 const byRec=(a,b)=>((a.recorded||"9")+(a.created||"")).localeCompare((b.recorded||"9")+(b.created||""));
 function itemsByDay(a,b){const m={};const add=(k,it)=>(m[k]=m[k]||[]).push(it);
   if(show!=="events")for(const r of visibleReels())if(r.uploadDate&&r.uploadDate>=a&&r.uploadDate<=b)add(r.uploadDate,{type:"reel",r,occ:r.uploadDate,time:r.uploadTime||"20:00"});
   if(show!=="reels")for(let k=a;k<=b;k=addDays(k,1))for(const e of events)if(occursOn(e,k))add(k,{type:"ev",r:e,occ:k,time:e.allDay?"":e.start});
   for(const k in m)m[k].sort((x,y)=>x.time.localeCompare(y.time));return m}
 const colorOf=it=>it.type==="ev"?ecat(it.r).c:catOf(it.r.category).c;
-
-function counts(){
-  const live=reels.filter(r=>r.status!=="Posted");
-  document.getElementById("counts").innerHTML=show==="events"?"":CATS.map(c=>{const n=live.filter(r=>(r.category||"other")===c.k).length;if(!n&&c.k==="other")return"";
-    return `<button type="button" class="chip" data-filter="${c.k}" style="--c:${c.c}" aria-pressed="${filter===c.k}"><i></i>${esc(c.short)} <b>${n}</b></button>`}).join("")+
-    `<button type="button" class="chip" data-filter="posted" aria-pressed="${filter==="posted"}" style="--c:var(--foam)">Posted <b>${reels.length-live.length}</b></button>`;
-}
 
 /* ---- reel card ---- */
 function card(r){
@@ -150,7 +154,7 @@ function card(r){
     :`<span class="ok">Posting ${esc(fmtDay(r.uploadDate))}, ${esc(r.uploadTime||"20:00")}</span><button type="button" class="link" data-act="unplan">Back to the pond</button>`;
   return `<article class="isle${st==="Posted"?" done":""}" data-id="${esc(r.id)}" style="--c:${c.c}">
     <div class="top"><svg aria-hidden="true" class="${bloomId===r.id?"pop":""}"><use href="#${icon(r)}"/></svg>
-      <select data-f="category" aria-label="Category">${CATS.map(o=>`<option value="${o.k}" ${o.k===c.k?"selected":""}>${esc(o.label)}</option>`).join("")}</select></div>
+      <select data-f="category" aria-label="Category">${opts(prefs.rcats,r.category,"No category")}</select></div>
     <input class="title" data-f="title" value="${esc(r.title)}" aria-label="Reel name" maxlength="140">
     <div class="rec">Recorded <input type="date" data-f="recorded" value="${esc(r.recorded)}" aria-label="Date recorded"><span>${esc(ago(r.recorded))}</span></div>
     <div class="steps" role="group" aria-label="Status">${STEPS.map(s=>`<button type="button" data-status="${s}" class="${s===st?"on":""}" aria-pressed="${s===st}">${s}</button>`).join("")}</div>
@@ -171,7 +175,7 @@ function evCard(e,occ){
     :(rep&&occ?`<button type="button" class="btn small light" data-act="skip">Skip just ${esc(fmtDay(occ))}</button>`:"")+`<button type="button" class="link" data-act="askdel">${rep?"Delete all repeats":"Delete event"}</button>`;
   return `<article class="isle evcard" data-id="${esc(e.id)}" data-occ="${esc(occ||"")}" style="--c:${c.c}">
     <div class="top"><svg aria-hidden="true" class="${bloomId===e.id?"pop":""}"><use href="#padtop"/></svg>
-      <select data-f="category" aria-label="Type">${ECATS.map(o=>`<option value="${o.k}" ${o.k===c.k?"selected":""}>${esc(o.label)}</option>`).join("")}</select></div>
+      <select data-f="category" aria-label="Type">${opts(prefs.etypes,e.category,"No type")}</select></div>
     <input class="title" data-f="title" value="${esc(e.title)}" aria-label="Event name" maxlength="140">
     ${rep&&occ?`<p class="occ">${esc(fmtDay(occ))} · ${esc(repLabel(e))}</p>`:""}
     <div class="when"><label class="f">${rep?"First date":"Date"}<input type="date" data-f="date" value="${esc(e.date)}"></label>
@@ -191,11 +195,11 @@ function evCard(e,occ){
 
 /* ---- quick add (tap a day) ---- */
 function quickCard(k){
-  return `<form class="isle qadd" id="qadd" style="--c:${ECATS[0].c}">
+  return `<form class="isle qadd" id="qadd" style="--c:${(prefs.etypes[0]||{c:"#9a91ad"}).c}">
     <h3>New event · ${esc(fmtDay(k))}</h3>
     <label class="f">What<input id="qTitle" required maxlength="140" placeholder="e.g. Seminar, dinner, dentist"></label>
     <div class="row2"><label class="f">From<input id="qStart" type="time"></label><label class="f">To<input id="qEnd" type="time"></label></div>
-    <label class="f">Type<select id="qCat">${ECATS.map(o=>`<option value="${o.k}">${esc(o.label)}</option>`).join("")}</select></label>
+    <label class="f">Type<select id="qCat">${prefs.etypes.map(o=>`<option value="${esc(o.k)}">${esc(o.label)}</option>`).join("")}</select></label>
     <p class="hint">Leave the times empty for an all-day event. You can add a location, repeats and what to bring next.</p>
     <button class="btn" type="submit">Add event</button>
   </form>`}
@@ -204,9 +208,63 @@ sheet.addEventListener("submit",e=>{if(e.target.id!=="qadd")return;e.preventDefa
   const ev=addEvent({title:t,date:quickDay,allDay:!st,start:st||"09:00",end:st?(en||plusHour(st)):"",category:document.getElementById("qCat").value});
   quickDay="";bloom(ev.id);openId=ev.id;openOcc=ev.date;document.activeElement&&document.activeElement.blur();render()});
 
+/* ---- the two ponds ---- */
+const POND={ev:{title:"Reminders",hint:"Things to sort out that don't have a day yet. Drag one onto the calendar when you know when.",ph:"Add a reminder…",empty:"Nothing to sort out. Nice."},
+  reel:{title:"Reels to post",hint:"Everything you've filmed that isn't scheduled yet, oldest first. Drag one onto the day you'll post it.",ph:"Add a reel you've filmed…",empty:"Every reel has a day. Nice."}};
+const pondShut=k=>{const v=store.get("pondShut-"+k);return v===null?(k==="reel"&&innerWidth<900):v==="1"};
+function pondBox(k){const P=POND[k];const items=k==="ev"?events.filter(e=>!e.date):reels.filter(r=>!r.uploadDate&&r.status!=="Posted").sort(byRec);const shut=pondShut(k);
+  return `<section class="harbour pond-${k}${shut?" shut":""}" data-tray="${k}">
+    <button type="button" class="pondhead" data-pond="${k}" aria-expanded="${!shut}"><h3>${P.title} · ${items.length}</h3><span aria-hidden="true">${shut?"▸":"▾"}</span></button>
+    ${shut?"":`<p>${P.hint}</p><form class="pondadd" data-kind="${k}"><input aria-label="${P.ph}" placeholder="${P.ph}" maxlength="140"><button class="btn small" type="submit" aria-label="Add">+</button></form>
+    <div class="list">${items.map(x=>k==="ev"?evPill(x):pill(x)).join("")||`<p>${P.empty}</p>`}</div>`}</section>`}
+main.addEventListener("submit",e=>{const f=e.target.closest(".pondadd");if(!f)return;e.preventDefault();if(!user){showAuth();return}
+  const inp=f.querySelector("input");const t=inp.value.trim();if(!t)return;let id;
+  if(f.dataset.kind==="ev")id=addEvent({title:t,date:"",allDay:true,category:(prefs.etypes[0]||{}).k||""}).id;
+  else{const r=clean({id:newId(),title:t,recorded:todayISO(),category:(prefs.rcats[0]||{}).k||"",status:"To do",uploadDate:"",created:new Date().toISOString()});reels.push(r);push(r.id);id=r.id}
+  inp.value="";inp.blur();pending=false;bloom(id);render();const again=main.querySelector(`.pondadd[data-kind="${f.dataset.kind}"] input`);again&&again.focus()});
+
+/* ---- customise: name, event types, reel categories ---- */
+let prefsTimer=0;
+function savePrefs(delay=0){store.set("prefs",JSON.stringify(prefs));fillSelects();applyTitle();clearTimeout(prefsTimer);
+  const go=()=>{prefsTimer=0;if(user)setDoc(doc(db,"users",user.uid,"settings","prefs"),prefs).catch(failed)};
+  if(delay)prefsTimer=setTimeout(go,delay);else go()}
+function typeRows(list){return prefs[list].map(t=>`<div class="trow" data-list="${list}" data-k="${esc(t.k)}" style="--c:${t.c}">
+    <button type="button" class="sw" data-act="pick" aria-label="Colour for ${esc(t.label)}" aria-expanded="${colorFor===list+":"+t.k}"></button>
+    <input class="tname" value="${esc(t.label)}" maxlength="40" aria-label="Name">
+    <button type="button" class="link" data-act="deltype">Remove</button>
+    ${colorFor===list+":"+t.k?`<div class="palette">${PALETTE.map(c=>`<button type="button" class="sw${c===t.c?" on":""}" style="--c:${c}" data-color="${c}" aria-label="Colour ${c}"></button>`).join("")}</div>`:""}
+  </div>`).join("")}
+function settingsCard(){return `<div class="isle settings" id="settingsCard">
+    <h3>Customise</h3>
+    <label class="f">Calendar name<input id="sTitle" value="${esc(prefs.title)}" maxlength="40"></label>
+    <h4>Event types</h4><div class="tlist">${typeRows("etypes")}</div>
+    <button type="button" class="btn small light" data-act="addtype" data-list="etypes">+ Add event type</button>
+    <h4>Reel categories</h4><div class="tlist">${typeRows("rcats")}</div>
+    <button type="button" class="btn small light" data-act="addtype" data-list="rcats">+ Add reel category</button>
+    <p class="hint">Tap a colour dot to change it. Changes sync to all your devices.</p></div>`}
+function openSettings(){if(!user){showAuth();return}openId=null;quickDay="";settingsOpen=true;render()}
+document.getElementById("customBtn").addEventListener("click",openSettings);
+document.getElementById("renameBtn").addEventListener("click",()=>{openSettings();setTimeout(()=>{const t=document.getElementById("sTitle");t&&(t.focus(),t.select())},0)});
+sheet.addEventListener("input",e=>{if(!settingsOpen)return;const el=e.target;
+  if(el.id==="sTitle"){prefs.title=el.value.trim().slice(0,40)||DEF_TITLE;savePrefs(700);return}
+  if(el.classList.contains("tname")){const row=el.closest(".trow");const t=prefs[row.dataset.list].find(x=>x.k===row.dataset.k);if(t){t.label=el.value.slice(0,40)||"Untitled";savePrefs(700)}}});
+sheet.addEventListener("click",e=>{if(!settingsOpen)return;
+  const add=e.target.closest("[data-act=addtype]");if(add){const list=add.dataset.list;const n=prefs[list].length;
+    prefs[list].push({k:"t"+newId().slice(0,10),label:list==="etypes"?"New type":"New category",c:PALETTE[(n*5)%PALETTE.length]});savePrefs();render();
+    const ins=sheet.querySelectorAll(`.trow[data-list="${list}"] .tname`);const last=ins[ins.length-1];last&&(last.focus(),last.select());return}
+  const row=e.target.closest(".trow");if(!row)return;const list=row.dataset.list;const t=prefs[list].find(x=>x.k===row.dataset.k);if(!t)return;
+  const col=e.target.closest("[data-color]");if(col){t.c=col.dataset.color;colorFor="";savePrefs();render();return}
+  const a=e.target.closest("[data-act]");if(!a)return;
+  if(a.dataset.act==="pick"){colorFor=colorFor===list+":"+t.k?"":list+":"+t.k;render()}
+  else if(a.dataset.act==="deltype"){
+    if(prefs[list].length<=1){note.textContent="Keep at least one.";return}
+    const used=(list==="etypes"?events:reels).filter(x=>x.category===t.k).length;
+    if(used&&!confirm(`${used} ${list==="etypes"?"event":"reel"}${used>1?"s use":" uses"} "${t.label}". Remove it anyway? ${used>1?"They":"It"}'ll show as "${list==="etypes"?"No type":"No category"}" until you pick another.`))return;
+    prefs[list]=prefs[list].filter(x=>x!==t);savePrefs();render()}});
+
 /* ---- calendar pieces ---- */
-const pill=r=>{const c=catOf(r.category);return `<div class="pill" data-drag="${esc(r.id)}" data-occ="" tabindex="0" role="button" aria-label="${esc(r.title)}, drag onto a day" style="--c:${c.c}"><svg aria-hidden="true" class="${bloomId===r.id?"pop":""}"><use href="#${icon(r)}"/></svg><div><span class="t">${esc(r.title)}</span><small>Reel · filmed ${esc(fmt(r.recorded))} · ${esc(ago(r.recorded))}</small></div></div>`};
-const evPill=e=>`<div class="pill evp" data-drag="${esc(e.id)}" data-occ="" tabindex="0" role="button" aria-label="${esc(e.title)}, drag onto a day" style="--c:${ecat(e).c}"><svg aria-hidden="true" class="${bloomId===e.id?"pop":""}"><use href="#padtop"/></svg><div><span class="t">${esc(e.title)}</span><small>${esc(ecat(e).label)}${e.location?" · "+esc(e.location):""}</small></div></div>`;
+const pill=r=>{const c=catOf(r.category);return `<div class="pill" data-kind="reel" data-drag="${esc(r.id)}" data-occ="" tabindex="0" role="button" aria-label="${esc(r.title)}, drag onto a day" style="--c:${c.c}"><svg aria-hidden="true" class="${bloomId===r.id?"pop":""}"><use href="#${icon(r)}"/></svg><div><span class="t">${esc(r.title)}</span><small>Reel · filmed ${esc(fmt(r.recorded))} · ${esc(ago(r.recorded))}</small></div></div>`};
+const evPill=e=>`<div class="pill evp" data-kind="ev" data-drag="${esc(e.id)}" data-occ="" tabindex="0" role="button" aria-label="${esc(e.title)}, drag onto a day" style="--c:${ecat(e).c}"><svg aria-hidden="true" class="${bloomId===e.id?"pop":""}"><use href="#padtop"/></svg><div><span class="t">${esc(e.title)}</span><small>${esc(ecat(e).label)}${e.bring?" · "+esc(e.bring.split("\n")[0]):e.location?" · "+esc(e.location):""}</small></div></div>`;
 function mini(it){const r=it.r;
   if(it.type==="ev")return `<div class="mini evm" data-drag="${esc(r.id)}" data-occ="${it.occ}" tabindex="0" role="button" title="${esc(r.title)}" style="--c:${ecat(r).c}"><svg class="mi${bloomId===r.id?" pop":""}" aria-hidden="true"><use href="#padtop"/></svg><span class="t">${esc(r.title)}</span><time>${esc(evTime(r))}${r.repeat!=="none"?" ↻":""}</time>${r.location?`<span class="loc">${esc(r.location)}</span>`:""}</div>`;
   return `<div class="mini${r.status==="Posted"?" posted":""}" data-drag="${esc(r.id)}" data-occ="" tabindex="0" role="button" title="${esc(r.title)}" style="--c:${catOf(r.category).c}"><svg class="mi${bloomId===r.id?" pop":""}" aria-hidden="true"><use href="#${icon(r)}"/></svg><span class="t">${esc(r.title)}</span><time>${esc(r.uploadTime||"20:00")}</time></div>`}
@@ -220,7 +278,7 @@ function dayCell(d,inMonth,items,week){
 }
 const showSeg=()=>`<div class="seg show" role="group" aria-label="Show">${[["all","Everything"],["events","Events"],["reels","Reels"]].map(([k,l])=>`<button type="button" data-show="${k}" aria-pressed="${show===k}">${l}</button>`).join("")}</div>`;
 function calendar(){
-  const unsched=[...(show!=="reels"?events.filter(e=>!e.date).map(e=>({e})):[]),...(show!=="events"?visibleReels().filter(r=>!r.uploadDate&&r.status!=="Posted").sort(byRec).map(r=>({r})):[])];
+  
   let title,body;
   if(mode==="month"){
     const first=new Date(cursor.getFullYear(),cursor.getMonth(),1);const start=weekStart(first);
@@ -236,8 +294,7 @@ function calendar(){
     body=`<div class="week">${cells.join("")}</div>`;
   }
   return `<div class="bar"><div class="nav"><button type="button" class="iconb" data-nav="-1" aria-label="Previous">‹</button><button type="button" class="iconb" data-nav="1" aria-label="Next">›</button><h2><svg class="mlogo" aria-hidden="true" style="color:${["#f2789a","#8f5fe8","#5aa7e6","#f2b632"][cursor.getMonth()%4]}"><use href="#lily"/></svg>${esc(title)}</h2><button type="button" class="btn small light" data-nav="0">Today</button></div>${showSeg()}</div>
-  <div class="board"><aside class="harbour" data-tray="1"><h3>Pond · ${unsched.length}</h3><p>Not on a day yet. Drag onto the calendar to schedule; drag back here to unschedule.</p>
-    <div class="list">${unsched.map(x=>x.e?evPill(x.e):pill(x.r)).join("")||`<p>Nothing waiting. Nice.</p>`}</div></aside>
+  <div class="board"><aside class="ponds">${show!=="reels"?pondBox("ev"):""}${show!=="events"?pondBox("reel"):""}</aside>
     <section class="cal" aria-label="Calendar"><svg class="cal-deco" viewBox="0 0 150 56" aria-hidden="true"><use href="#lily" x="0" y="10" width="56" height="46" style="color:#f7a8c4"/><use href="#lily" x="44" y="0" width="66" height="55" style="color:#ffffff"/><use href="#lily" x="98" y="14" width="50" height="42" style="color:#e3d0ff"/></svg>${body}</section></div>`;
 }
 function agenda(){
@@ -245,7 +302,7 @@ function agenda(){
   const head=`<div class="bar"><div class="nav"><h2>Coming up</h2></div>${showSeg()}</div>`;
   if(!keys.length)return head+`<div class="empty"><p><b>Nothing in the next two months.</b> Add an event above, or tap a day on the Month view.</p></div>`;
   const row=it=>{const r=it.r,ev=it.type==="ev";
-    const sub=ev?[r.location,r.bring&&("Bring: "+r.bring.split("\n")[0])].filter(Boolean).join(" · ")||ecat(r).label:"Reel · "+catOf(r.category).short+" · "+r.status;
+    const sub=ev?[r.location,r.bring&&("Bring: "+r.bring.split("\n")[0])].filter(Boolean).join(" · ")||ecat(r).label:"Reel · "+catOf(r.category).label+" · "+r.status;
     return `<button type="button" class="arow${!ev&&r.status==="Posted"?" done":""}" data-open="${esc(r.id)}" data-occ="${it.occ}" style="--c:${colorOf(it)}"><svg aria-hidden="true"><use href="#${ev?"padtop":icon(r)}"/></svg><span class="tm">${ev?(r.allDay?"All day":esc(r.start)):esc(r.uploadTime)}</span><span class="ab"><b>${esc(r.title)}${ev&&r.repeat!=="none"?" ↻":""}</b><small>${esc(sub)}</small></span></button>`};
   return head+`<div class="agenda">${keys.map(k=>`<section class="aday"><h3>${k===a?"Today":k===addDays(a,1)?"Tomorrow":esc(fmtDay(k))}</h3>${m[k].map(row).join("")}</section>`).join("")}</div>`;
 }
@@ -253,17 +310,18 @@ function islands(){
   const list=visibleReels();if(!reels.length)return `<div class="empty"><p><b>No lilies yet.</b> Switch the form above to Reel to add one, or restore a backup.</p></div>`;
   const seg=`<div class="bar"><div class="seg" role="group" aria-label="Arrange">${[["old","Oldest first"],["new","Newest first"],["cat","By category"]].map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${sort===k}">${l}</button>`).join("")}</div></div>`;
   const ord=l=>{const s=l.slice().sort(byRec);return sort==="new"?s.reverse():s};
-  if(sort==="cat")return seg+CATS.map(c=>{const g=ord(list.filter(r=>(r.category||"other")===c.k));return g.length?`<section class="group" style="--c:${c.c}"><h2><i></i>${esc(c.label)}</h2><div class="grid">${g.map(card).join("")}</div></section>`:""}).join("");
+  if(sort==="cat")return seg+[...prefs.rcats,{k:"",label:"No category",c:"#9a91ad"}].map(c=>{const g=ord(list.filter(r=>c.k?r.category===c.k:!prefs.rcats.some(x=>x.k===r.category)));return g.length?`<section class="group" style="--c:${c.c}"><h2><i></i>${esc(c.label)}</h2><div class="grid">${g.map(card).join("")}</div></section>`:""}).join("");
   return seg+`<div class="grid">${ord(list).map(card).join("")}</div>`;
 }
 function render(){
   const ae=document.activeElement;
   if(ae&&(main.contains(ae)||sheet.contains(ae))&&ae.matches("input,textarea,select")){pending=true;return}
-  pending=false;counts();
+  pending=false;
   if(!loaded){main.innerHTML="";scrim.hidden=true;return}
   main.innerHTML=mode==="isles"?islands():mode==="agenda"?agenda():calendar();
   const f=openId&&locate(openId);
-  if(quickDay){if(!sheet.querySelector("#qadd"))sheet.innerHTML=`<button type="button" class="close" data-close aria-label="Close">×</button>`+quickCard(quickDay);scrim.hidden=false}
+  if(settingsOpen){sheet.innerHTML=`<button type="button" class="close" data-close aria-label="Close">×</button>`+settingsCard();scrim.hidden=false}
+  else if(quickDay){if(!sheet.querySelector("#qadd"))sheet.innerHTML=`<button type="button" class="close" data-close aria-label="Close">×</button>`+quickCard(quickDay);scrim.hidden=false}
   else if(f){sheet.innerHTML=`<button type="button" class="close" data-close aria-label="Close">×</button>`+(f.col==="reels"?card(f.r):evCard(f.r,openOcc));scrim.hidden=false}
   else{scrim.hidden=true;sheet.innerHTML="";openId=null}
 }
@@ -296,7 +354,8 @@ function bloom(id){bloomId=id;setTimeout(()=>{if(bloomId===id)bloomId=null},800)
 
 /* ---- drag and drop (mouse and touch) ---- */
 let drag=null,justDragged=0;
-function dropTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest("[data-day],[data-tray]")}
+function dropTarget(x,y){const el=document.elementFromPoint(x,y);const t=el&&el.closest("[data-day],[data-tray]");
+  if(t&&t.dataset.tray&&drag){const f=locate(drag.id);if(!f||t.dataset.tray!==(f.col==="events"?"ev":"reel"))return null}return t}
 document.addEventListener("pointerdown",e=>{
   const src=e.target.closest("[data-drag]");if(!src||e.button>0)return;
   drag={id:src.dataset.drag,occ:src.dataset.occ||"",src,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null};
@@ -327,7 +386,7 @@ function endDrag(ev,cancel){
   d.ghost&&d.ghost.remove();d.over&&d.over.classList.remove("over");document.body.classList.remove("dragging");d.src.style.opacity="";
   if(!d.moved){if(!cancel){justDragged=Date.now();openCard(d.id,d.occ)}return}
   justDragged=Date.now();
-  if(cancel)return;const t=dropTarget(ev.clientX,ev.clientY);const f=locate(d.id);if(!t||!f)return;const r=f.r;
+  if(cancel)return;drag=d;const t=dropTarget(ev.clientX,ev.clientY);drag=null;const f=locate(d.id);if(!t||!f)return;const r=f.r;
   if(f.col==="events"){
     const to=t.dataset.day||"";if(!to&&!r.date)return;
     const moved=moveEvent(r,d.occ,to);if(moved){bloom(moved.id);render();if(to)ripple(ev.clientX,ev.clientY)}return}
@@ -337,20 +396,20 @@ function endDrag(ev,cancel){
 document.addEventListener("pointerup",e=>endDrag(e,false));
 document.addEventListener("pointercancel",e=>endDrag(e,true));
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&!scrim.hidden){openId=null;quickDay="";render();return}
+  if(e.key==="Escape"&&!scrim.hidden){openId=null;quickDay="";settingsOpen=false;colorFor="";render();return}
   const src=e.target.closest&&e.target.closest("[data-drag]");if(src&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openCard(src.dataset.drag,src.dataset.occ||"")}
 });
-function openCard(id,occ){openId=id;openOcc=occ||"";quickDay="";render();const f=sheet.querySelector(".close");f&&f.focus()}
-function openQuick(k){if(!user){showAuth();return}openId=null;quickDay=k;render();setTimeout(()=>{const t=document.getElementById("qTitle");t&&t.focus()},0)}
-scrim.addEventListener("click",e=>{if(e.target===scrim||e.target.closest("[data-close]")){openId=null;quickDay="";render()}});
+function openCard(id,occ){openId=id;openOcc=occ||"";quickDay="";settingsOpen=false;render();const f=sheet.querySelector(".close");f&&f.focus()}
+function openQuick(k){if(!user){showAuth();return}openId=null;settingsOpen=false;quickDay=k;render();setTimeout(()=>{const t=document.getElementById("qTitle");t&&t.focus()},0)}
+scrim.addEventListener("click",e=>{if(e.target===scrim||e.target.closest("[data-close]")){openId=null;quickDay="";settingsOpen=false;colorFor="";render()}});
 
 /* ---- other controls ---- */
 document.getElementById("modes").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;mode=b.dataset.mode;
   document.querySelectorAll("#modes button").forEach(x=>x.setAttribute("aria-pressed",x===b));store.set("reelMode",mode);render()});
-document.getElementById("counts").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;filter=filter===b.dataset.filter?null:b.dataset.filter;render()});
 main.addEventListener("click",e=>{
   const n=e.target.closest("[data-nav]");if(n){const v=+n.dataset.nav;if(v===0)cursor=new Date();else if(mode==="month")cursor=new Date(cursor.getFullYear(),cursor.getMonth()+v,1);else{cursor=new Date(cursor);cursor.setDate(cursor.getDate()+7*v)}render();return}
   const s=e.target.closest("[data-sort]");if(s){sort=s.dataset.sort;render();return}
+  const pd=e.target.closest("[data-pond]");if(pd){const k=pd.dataset.pond;store.set("pondShut-"+k,pondShut(k)?"0":"1");render();return}
   const sh=e.target.closest("[data-show]");if(sh){show=sh.dataset.show;store.set("show",show);render();return}
   const o=e.target.closest("[data-open]");if(o){openCard(o.dataset.open,o.dataset.occ);return}
   const day=e.target.closest("[data-day]");if(day&&!e.target.closest("[data-drag]")&&Date.now()-justDragged>400)openQuick(day.dataset.day);
@@ -414,7 +473,7 @@ async function importFromLink(){
   try{const b64=m[1].replace(/-/g,"+").replace(/_/g,"/");const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
     const text=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
     const b=parseBackup(JSON.parse(text));if(!b)throw new Error("format");const n=b.reels.length+b.events.length;
-    if(!confirm(`Bring ${n} ${b.events.length?"items":"reels"} into your Reel Lilies account?`))return;importAll(b);
+    if(!confirm(`Bring ${n} ${b.events.length?"items":"reels"} into your ${prefs.title} account?`))return;importAll(b);
   }catch(_){note.textContent="That import link didn't work. Use Restore / import with the backup file instead."}
 }
 
@@ -441,7 +500,7 @@ authForm.addEventListener("submit",async e=>{e.preventDefault();if(!auth)return;
 document.getElementById("forgotBtn").addEventListener("click",async()=>{const em=document.getElementById("aEmail").value.trim();
   if(!em){authMsg.textContent="Type your email above first.";return}
   try{await sendPasswordResetEmail(auth,em);authMsg.textContent="Check your email for a link to reset your password."}catch(err){authMsg.textContent=authErr(err)}});
-accountBtn.addEventListener("click",async()=>{if(!confirm("Sign out of Reel Lilies on this device?"))return;await signOut(auth)});
+accountBtn.addEventListener("click",async()=>{if(!confirm("Sign out of "+prefs.title+" on this device?"))return;await signOut(auth)});
 
 /* ---- online / offline ---- */
 function setNote(){
@@ -477,6 +536,9 @@ else{
       if(first){setNote();importFromLink()}
       if(!drag)render();
     },onErr));
+    unsubs.push(onSnapshot(doc(db,"users",u.uid,"settings","prefs"),snap=>{
+      if(!snap.exists()||prefsTimer)return;prefs=cleanPrefs(snap.data());store.set("prefs",JSON.stringify(prefs));fillSelects();applyTitle();if(loaded&&!drag)render();
+    },()=>{}));
     unsubs.push(onSnapshot(collection(db,"users",u.uid,"events"),snap=>{
       events=snap.docs.map(d=>cleanEv({id:d.id,...d.data(),...(dirty[d.id]||{})}));if(loaded&&!drag)render();
     },onErr));

@@ -51,17 +51,16 @@
 <div class="wrap">
   <header>
     <div>
-      <h1><svg class="logo" aria-hidden="true" style="color:var(--cap)"><use href="#lily"/></svg>Reel Lilies</h1>
+      <h1><svg class="logo" aria-hidden="true" style="color:var(--cap)"><use href="#lily"/></svg><span class="appName">Reel Lilies</span><button type="button" class="rename" id="renameBtn" aria-label="Rename">✎</button></h1>
       <p class="sub">Your calendar for plans and reels. Tap a day to add something, or drag things around.</p>
     </div>
     <div class="seg" role="group" aria-label="View" id="modes">
       <button type="button" data-mode="month" aria-pressed="true">Month</button>
       <button type="button" data-mode="week" aria-pressed="false">Week</button>
       <button type="button" data-mode="agenda" aria-pressed="false">Upcoming</button>
-      <button type="button" data-mode="isles" aria-pressed="false">All lilies</button>
+      <button type="button" data-mode="isles" aria-pressed="false">All reels</button>
     </div>
   </header>
-  <div class="counts" id="counts"></div>
 
   <form class="dock ev" id="dock" autocomplete="off">
     <div class="seg dockseg" role="group" aria-label="What are you adding?" id="dockKind">
@@ -88,6 +87,7 @@
       <button type="button" class="btn small light" id="exportBtn">Back up</button>
       <button type="button" class="btn small light" id="importBtn">Restore / import</button>
       <button type="button" class="btn small light" id="installBtn" hidden>Install app</button>
+      <button type="button" class="btn small light" id="customBtn">Customise</button>
       <button type="button" class="btn small light" id="signOutBtn" hidden>Sign out</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
@@ -99,7 +99,7 @@
 <div class="scrim" id="authScrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <form class="isle auth" id="authForm" autocomplete="on">
     <svg class="authlogo" aria-hidden="true" style="color:var(--cap)"><use href="#lily"/></svg>
-    <h2 id="authTitle">Sign in to Reel Lilies</h2>
+    <h2 id="authTitle">Sign in to <span class="appName">Reel Lilies</span></h2>
     <p class="hint">Use the same email and password on your phone and laptop to see the same reels.</p>
     <label class="f">Email<input id="aEmail" type="email" autocomplete="username" required></label>
     <label class="f">Password<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
