@@ -163,16 +163,36 @@ $("nRec").value=todayISO();$("nDate").value=todayISO();
 const KIND={ev:{lbl:"New event",ph:"e.g. Economics lecture",btn:"Add event"},rem:{lbl:"New reminder",ph:"e.g. Email tutor about the essay",btn:"Add reminder"},reel:{lbl:"New reel",ph:"e.g. Talking about my morning routine",btn:"Add lily"}};
 function setKind(k){dockKind=k;store.set("dockKind",k);dock.className="dock "+k;
   document.querySelectorAll("#dockKind button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.kind===k));
-  dock.querySelectorAll(".fs").forEach(f=>{const on=f.dataset.for===k;f.hidden=!on;f.querySelectorAll("input,select").forEach(i=>i.disabled=!on)});
+  dock.querySelectorAll("[data-for]").forEach(f=>{const on=f.dataset.for===k&&!(f.id==="dmore"&&!moreOpen());f.hidden=!on;f.querySelectorAll("input,select,textarea").forEach(i=>i.disabled=!on)});
+  if(k==="ev")syncDockRepeat();
   $("nTitleLbl").textContent=KIND[k].lbl;$("nTitle").placeholder=KIND[k].ph;$("nBtn").textContent=KIND[k].btn}
+// All the event details right in the add bar (folds away with "Fewer details").
+const moreOpen=()=>store.get("dockMore")!=="0";
+$("nRep").innerHTML=REPEATS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
+let dockDays=[];
+const dockDow=()=>(parse($("nDate").value)||new Date()).getDay();
+function syncDockRepeat(){const r=$("nRep").value,wk=r==="weekly"||r==="biweekly",on=moreOpen()&&dockKind==="ev";
+  $("nUntilL").hidden=!on||r==="none";$("nDays").hidden=!on||!wk;
+  const days=dockDays.length?dockDays:[dockDow()];
+  $("nDays").innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-ddow="${d}" aria-pressed="${days.includes(d)}">${DOW[d]}</button>`).join("");
+  $("moreBtn").textContent=moreOpen()?"Fewer details ▴":"More details: place, repeats, what to bring ▾";$("moreBtn").setAttribute("aria-expanded",moreOpen())}
+$("nRep").addEventListener("change",syncDockRepeat);
+$("nDate").addEventListener("change",()=>{if(!dockDays.length)syncDockRepeat()});
+$("nDays").addEventListener("click",e=>{const b=e.target.closest("[data-ddow]");if(!b)return;const d=+b.dataset.ddow;const cur=dockDays.length?dockDays:[dockDow()];
+  const next=cur.includes(d)?cur.filter(x=>x!==d):[...cur,d];if(next.length){dockDays=next;syncDockRepeat()}});
+$("nTime").addEventListener("change",()=>{const st=$("nTime").value,en=$("nEnd").value;if(st&&(!en||en<=st))$("nEnd").value=plusHour(st);if(!st)$("nEnd").value=""});
+$("moreBtn").addEventListener("click",()=>{store.set("dockMore",moreOpen()?"0":"1");setKind(dockKind)});
 setKind(dockKind);
 $("dockKind").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(b)setKind(b.dataset.kind)});
 dock.addEventListener("submit",e=>{
   e.preventDefault();if(!user){showAuth();return}
   const t=$("nTitle");if(!t.value.trim())return;let id;
-  if(dockKind==="ev"){const tm=$("nTime").value;const date=$("nDate").value||todayISO();
-    id=addEvent({title:t.value.trim(),date,allDay:!tm,start:tm||"09:00",end:tm?plusHour(tm):"",category:$("nECat").value}).id;
-    $("nTime").value="";note.textContent=`Added on ${fmtDay(date)}. Tap it on the calendar to add a location, repeats or what to bring.`}
+  if(dockKind==="ev"){const tm=$("nTime").value,en=$("nEnd").value;const date=$("nDate").value||todayISO();const rep=$("nRep").value;
+    const ev=addEvent({title:t.value.trim(),date,allDay:!tm,start:tm||"09:00",end:tm?(en&&en>tm?en:plusHour(tm)):"",category:$("nECat").value,
+      location:$("nLoc").value.trim(),bring:$("nBring").value,notes:$("nNotes").value,repeat:rep,
+      days:rep==="weekly"||rep==="biweekly"?(dockDays.length?dockDays:[parse(date).getDay()]):[],until:rep!=="none"&&$("nUntil").value>=date?$("nUntil").value:""});id=ev.id;
+    for(const x of ["nTime","nEnd","nLoc","nBring","nNotes","nUntil"])$(x).value="";$("nRep").value="none";dockDays=[];syncDockRepeat();
+    note.textContent=`Added on ${fmtDay(date)}${rep!=="none"?", repeating "+repLabel(ev).replace(/^E/,"e"):""}. Tap it on the calendar to change anything.`}
   else if(dockKind==="rem"){const b=bang(t.value.trim());const date=$("nRDate").value;const urg=+$("nUrg").value||b.urgency;
     id=addRem({title:b.title,date,time:date?$("nRTime").value:"",urgency:urg,category:$("nMCat").value}).id;
     $("nRTime").value="";$("nUrg").value="0";note.textContent=date?`Reminder added on ${fmtDay(date)}.`:"Reminder added to the pond. Tick it off when it's done, or drag it onto a day."}

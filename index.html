@@ -65,17 +65,21 @@
   </header>
 
   <form class="dock ev" id="dock" autocomplete="off">
+    <div class="dtop">
     <div class="seg dockseg" role="group" aria-label="What are you adding?" id="dockKind">
       <button type="button" data-kind="ev" aria-pressed="true">Event</button>
       <button type="button" data-kind="rem" aria-pressed="false">Reminder</button>
       <button type="button" data-kind="reel" aria-pressed="false">Reel</button>
+    </div>
+    <button type="button" class="link" id="moreBtn" data-for="ev" aria-controls="dmore">Fewer details ▴</button>
     </div>
     <label class="f wide"><span id="nTitleLbl">New event</span>
       <input id="nTitle" placeholder="e.g. Economics lecture" required maxlength="140">
     </label>
     <div class="fs" data-for="ev">
       <label class="f">Date<input id="nDate" type="date"></label>
-      <label class="f">Time (empty = all day)<input id="nTime" type="time"></label>
+      <label class="f">From (empty = all day)<input id="nTime" type="time"></label>
+      <label class="f">To<input id="nEnd" type="time"></label>
       <label class="f">Type<select id="nECat"></select></label>
     </div>
     <div class="fs" data-for="rem" hidden>
@@ -89,6 +93,14 @@
       <label class="f">Category<select id="nCat"></select></label>
     </div>
     <button class="btn" type="submit" id="nBtn">Add event</button>
+    <div class="dmore" id="dmore" data-for="ev">
+      <label class="f">Location<input id="nLoc" placeholder="e.g. Bush House, room 2.01" maxlength="200"></label>
+      <label class="f">Repeats<select id="nRep"></select></label>
+      <label class="f" id="nUntilL" hidden>Until (empty = keeps going)<input id="nUntil" type="date"></label>
+      <div class="days" id="nDays" role="group" aria-label="On these days" hidden></div>
+      <label class="f">Before you go<textarea id="nBring" placeholder="What to bring, what to do beforehand…"></textarea></label>
+      <label class="f">Notes<textarea id="nNotes" placeholder="Anything else…"></textarea></label>
+    </div>
   </form>
   <div class="notebar">
     <p class="note" id="note">Loading…</p>

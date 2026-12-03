@@ -150,7 +150,9 @@ details summary{cursor:pointer;font-size:14px;color:var(--muted);padding:4px 0}
 .authbtns .btn{flex:1 1 auto}
 /* ---- events ---- */
 .dock.reel{--n:2}
-.dockseg{grid-column:1/-1;justify-self:start;background:var(--line)}
+.dockseg{background:var(--line)}
+.dtop{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.dtop .link{text-align:right}
 .dockseg button{color:var(--muted)}
 .dockseg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 .fs{display:contents}.fs[hidden]{display:none}
@@ -306,3 +308,15 @@ h1 .rename:hover{color:var(--foam)}
 @keyframes hover{0%,100%{transform:translate(0,0) rotate(10deg)}20%{transform:translate(140px,-40px) rotate(60deg)}45%{transform:translate(260px,60px) rotate(120deg)}70%{transform:translate(90px,120px) rotate(200deg)}}
 @keyframes hover2{0%,100%{transform:translate(0,0) rotate(-20deg)}30%{transform:translate(-180px,50px) rotate(-90deg)}60%{transform:translate(-60px,-90px) rotate(-10deg)}80%{transform:translate(-220px,-30px) rotate(-70deg)}}
 @media(prefers-reduced-motion:reduce){.pondbg .dfb,.ck .df,.flyaway svg{animation:none!important}}
+/* ---- full event details in the add bar ---- */
+.dock.ev{--n:4}
+.dmore{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.dmore .days{grid-column:1/-1;max-width:560px}
+.dmore label:has(textarea){grid-column:span 1}
+.dmore #nBring{min-height:58px}.dmore #nNotes{min-height:58px}
+@media(min-width:801px){.dmore label:has(#nBring){grid-column:1/2}.dmore label:has(#nNotes){grid-column:2/-1}}
+@media(max-width:800px){.dmore{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dmore label:has(#nLoc),.dmore label:has(textarea){grid-column:1/-1}}
+@media(max-width:600px){.dmore{grid-template-columns:minmax(0,1fr)}}
+.dmore{--c:var(--btn)}
+@media(max-width:800px){.dock #nBtn{order:3;grid-column:1/-1}.dock .dmore{order:2}}
+@media(max-width:600px){.dock.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dock.ev>*,.dock.ev .fs>*{grid-column:1/-1}.dock.ev label:has(#nTime){grid-column:1}.dock.ev label:has(#nEnd){grid-column:2}.dock.ev #nBtn{grid-column:1/-1}}
