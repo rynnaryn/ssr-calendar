@@ -240,17 +240,29 @@ document.getElementById("exportBtn").addEventListener("click",()=>{
 });
 const fileIn=document.getElementById("importFile");
 document.getElementById("importBtn").addEventListener("click",()=>{if(!user){showAuth();return}fileIn.click()});
+function importList(list){
+  const have=new Set(reels.map(r=>r.id));let added=0,updated=0;const items=[];
+  for(const raw of list){if(!raw||typeof raw!=="object")continue;const src=raw.data&&typeof raw.data==="object"?{id:raw.id,...raw.data}:raw;const r=clean(src);
+    have.has(r.id)?updated++:added++;items.push(r)}
+  for(let i=0;i<items.length;i+=400){const b=writeBatch(db);for(const r of items.slice(i,i+400)){const {id,...body}=r;b.set(reelDoc(id),body)}b.commit().catch(failed)}
+  note.textContent=`Imported: ${added} new reel${added===1?"":"s"}${updated?`, ${updated} updated`:""}.`;
+}
+const listOf=data=>Array.isArray(data)?data:data&&Array.isArray(data.reels)?data.reels:null;
 fileIn.addEventListener("change",async()=>{
   const f=fileIn.files&&fileIn.files[0];fileIn.value="";if(!f||!user)return;
-  try{const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:data&&Array.isArray(data.reels)?data.reels:null;
-    if(!list)throw new Error("format");
-    const have=new Set(reels.map(r=>r.id));let added=0,updated=0;const items=[];
-    for(const raw of list){if(!raw||typeof raw!=="object")continue;const src=raw.data&&typeof raw.data==="object"?{id:raw.id,...raw.data}:raw;const r=clean(src);
-      have.has(r.id)?updated++:added++;items.push(r)}
-    for(let i=0;i<items.length;i+=400){const b=writeBatch(db);for(const r of items.slice(i,i+400)){const {id,...body}=r;b.set(reelDoc(id),body)}b.commit().catch(failed)}
-    note.textContent=`Imported: ${added} new reel${added===1?"":"s"}${updated?`, ${updated} updated`:""}.`;
-  }catch(_){note.textContent="That file isn't a Reel Lilies backup."}
+  try{const list=listOf(JSON.parse(await f.text()));if(!list)throw new Error("format");importList(list)}
+  catch(_){note.textContent="That file isn't a Reel Lilies backup."}
 });
+/* Import link: reels packed into the part of the address after "#", which browsers never send to the website. */
+async function importFromLink(){
+  const m=/^#import=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m||!user)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  try{const b64=m[1].replace(/-/g,"+").replace(/_/g,"/");const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const text=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    const list=listOf(JSON.parse(text));if(!list)throw new Error("format");
+    if(!confirm(`Bring ${list.length} reels into your Reel Lilies account?`))return;importList(list);
+  }catch(_){note.textContent="That import link didn't work. Use Restore / import with the backup file instead."}
+}
 
 /* ---- sign in ---- */
 const authScrim=document.getElementById("authScrim"),authForm=document.getElementById("authForm"),authMsg=document.getElementById("authMsg");
@@ -304,7 +316,7 @@ else{
     hideAuth();accountBtn.title="Signed in as "+(u.email||"");note.textContent="Loading your reels…";render();
     unsub=onSnapshot(collection(db,"users",u.uid,"reels"),snap=>{
       const first=!loaded;reels=snap.docs.map(d=>clean({id:d.id,...d.data(),...(dirty[d.id]||{})}));loaded=true;
-      if(first){setNote();if(!reels.length)note.textContent="No reels yet. Add one above, or use Restore / import to bring in your backup."}
+      if(first){setNote();if(!reels.length)note.textContent="No reels yet. Add one above, or use Restore / import to bring in your backup.";importFromLink()}
       if(!drag)render();
     },err=>{loaded=true;note.textContent=err&&err.code==="permission-denied"?"The database refused access. Check the Firestore rules step in the setup guide.":"Couldn't load your reels. Reload to try again.";render()});
   });
